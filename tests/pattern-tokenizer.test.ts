@@ -14,6 +14,16 @@ describe("PatternTokenizer", () => {
     ]);
   });
 
+  it("keeps code points intact around group and repeat delimiters", () => {
+    expect(tokenizer.tokenize("🦊(α,🦊)+🪐+")).toEqual([
+      { type: "symbol", value: "🦊" },
+      { type: "group", choices: ["α", "🦊"] },
+      { type: "repeat" },
+      { type: "symbol", value: "🪐" },
+      { type: "repeat" },
+    ]);
+  });
+
   it("should capture grouping inside parentheses as group tokens with choices", () => {
     const result = tokenizer.tokenize("(a,b,c)");
     expect(result).toEqual([{ type: "group", choices: ["a", "b", "c"] }]);

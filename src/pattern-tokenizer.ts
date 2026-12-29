@@ -16,11 +16,11 @@ export class PatternTokenizer {
    */
   validatePattern(pattern: string): boolean {
     let inGroup = false;
-    for (let i = 0; i < pattern.length; i++) {
-      if (pattern[i] === "(") {
+    for (const symbol of pattern) {
+      if (symbol === "(") {
         if (inGroup) throw new Error("Nested groups are not supported.");
         inGroup = true;
-      } else if (pattern[i] === ")") {
+      } else if (symbol === ")") {
         if (!inGroup) throw new Error("Unmatched closing parenthesis.");
         inGroup = false;
       }
@@ -51,28 +51,31 @@ export class PatternTokenizer {
   }
 
   /**
-   * Tokenizes a word generation pattern into an array of structural tokens.
+   * Tokenizes a word generation pattern using one Unicode code point per symbol.
    *
    * @param pattern - The word generation pattern to tokenize.
    * @returns An array of Token objects parsed from the pattern.
+   * @throws An Error if the pattern is invalid.
    */
   tokenize(pattern: string): Token[] {
     this.validatePattern(pattern);
 
+    // Use the same code point boundaries as the generator uses inside groups.
+    const symbols = Array.from(pattern);
     const tokens: Token[] = [];
     let i = 0;
-    while (i < pattern.length) {
-      if (pattern[i] === "(") {
-        const endIndex = pattern.indexOf(")", i);
-        const groupContent = pattern.substring(i + 1, endIndex);
+    while (i < symbols.length) {
+      if (symbols[i] === "(") {
+        const endIndex = symbols.indexOf(")", i);
+        const groupContent = symbols.slice(i + 1, endIndex).join("");
         const parts = groupContent.split(",");
         tokens.push({ type: "group", choices: parts });
         i = endIndex + 1;
-      } else if (pattern[i] === "+") {
+      } else if (symbols[i] === "+") {
         tokens.push({ type: "repeat" });
         i++;
       } else {
-        tokens.push({ type: "symbol", value: pattern[i] });
+        tokens.push({ type: "symbol", value: symbols[i] });
         i++;
       }
     }

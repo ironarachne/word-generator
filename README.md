@@ -63,6 +63,12 @@ const generator = new WordGenerator(new RNG(12345), [
 ]);
 ```
 
+Each custom symbol must be exactly one Unicode code point. For example, `🦊`
+can stand for `fox` in both `🦊+` and `(🦊,🦊)`. The repeat produces `foxfox`.
+`WordGenerator` rejects empty symbols and sequences of multiple code points,
+including flags, joined emoji and letters with a separate combining accent.
+The elements a symbol expands to can still contain multiple characters.
+
 ### Other methods
 
 - **`validatePattern(pattern)`**: Throws if the pattern is malformed, otherwise

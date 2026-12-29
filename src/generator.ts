@@ -43,6 +43,7 @@ export class WordGenerator {
    *
    * @param rng - Optional instance of an RNG to use.
    * @param customElements - Optional additional or replacement custom element sets to inject.
+   * @throws An Error if a custom symbol is empty or contains multiple Unicode code points.
    */
   constructor(
     rng: RNG.RNG = new RNG.RNG(Date.now()),
@@ -54,6 +55,11 @@ export class WordGenerator {
       this.elementMap.set(el.symbol, el);
     }
     for (const el of customElements) {
+      if (Array.from(el.symbol).length !== 1) {
+        throw new Error(
+          `Cannot register symbol "${el.symbol}": expected exactly one Unicode code point.`,
+        );
+      }
       this.elementMap.set(el.symbol, el);
     }
 
