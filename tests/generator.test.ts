@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { RNG } from "@ironarachne/rng";
+import WordElementSet from "../src/elementset.js";
 import { WordGenerator } from "../src/generator";
 
 describe("generate", () => {
@@ -65,6 +66,31 @@ describe("WordGenerator", () => {
     const word = gen.generate();
     expect(word[2]).toBe(word[1]);
   });
+
+  test("resolves and repeats a supplementary symbol inside and outside groups", () => {
+    const gen = new WordGenerator(new RNG(123), [
+      new WordElementSet("fox", "🦊", ["fox"]),
+    ]);
+    gen.patterns = ["🦊+(🦊,🦊)+"];
+    expect(gen.generate()).toBe("foxfoxfoxfox");
+    expect(gen.generate()).toBe("foxfoxfoxfox");
+  });
+
+  test("repeats a whole supplementary terminal when it is unregistered", () => {
+    const gen = new WordGenerator(new RNG(123));
+    gen.patterns = ["🪐+"];
+    expect(gen.generate()).toBe("🪐🪐");
+  });
+
+  test.each(["", "ab", "e\u0301", "🇬🇧", "👩‍🚀"])(
+    "rejects a custom symbol with zero or multiple code points (%j)",
+    (symbol) => {
+      const custom = { name: "custom", symbol, elements: ["word"] };
+      expect(() => new WordGenerator(new RNG(123), [custom])).toThrow(
+        "exactly one Unicode code point",
+      );
+    },
+  );
 
   test("resolves symbols inside a group rather than emitting them literally", () => {
     const gen = new WordGenerator(new RNG(1));

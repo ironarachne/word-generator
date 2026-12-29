@@ -17,7 +17,7 @@ export default class WordElementSet {
   name: string;
 
   /**
-   * The single-character symbol used to represent this set in word patterns.
+   * The single Unicode code point that represents this set in word patterns.
    */
   symbol: string;
 
@@ -30,7 +30,7 @@ export default class WordElementSet {
    * Creates a new WordElementSet.
    *
    * @param name - The name of the set.
-   * @param symbol - The symbol used to represent the set in word patterns.
+   * @param symbol - One Unicode code point representing the set in word patterns.
    * @param elements - The written elements in the set.
    */
   constructor(name: string, symbol: string, elements: string[]) {
